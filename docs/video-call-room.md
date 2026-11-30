@@ -17,7 +17,7 @@ All routes require the room member's JWT and an accepted exchange:
 | `POST /api/rooms/{roomId}/calls/{callId}/ai/jobs` | Queue a summary for an ended call with notes |
 | `GET /api/rooms/{roomId}/calls/{callId}/ai/jobs/latest` | Poll that call's latest AI job |
 
-Authenticated members send `READY`, `OFFER`, `ANSWER`, `ICE`, or `LEAVE` to `/app/rooms.signal/{roomId}` with `callId`, `targetUserId`, and optional `payload`. The backend verifies room membership, active call, target peer, kind, and payload size before broadcasting a `SIGNAL` event on `/topic/rooms/{roomId}`. Media itself does not enter Kafka, Redis, SQL, or Groq.
+Authenticated members send `READY`, `OFFER`, `ANSWER`, `ICE`, `LEAVE`, `SCREEN_SHARE_STARTED`, or `SCREEN_SHARE_STOPPED` to `/app/rooms.signal/{roomId}` with `callId`, `targetUserId`, and optional `payload`. Share-state signals carry no payload. The backend verifies room membership, active call, target peer, kind, and payload size before broadcasting a `SIGNAL` event on `/topic/rooms/{roomId}`. The frontend uses share-state signals to move the active screen into the large board area and returns to the whiteboard when sharing stops. Media itself does not enter Kafka, Redis, SQL, or Groq.
 
 ## Call summaries
 

@@ -43,7 +43,8 @@ public class RoomWsController {
     public void signal(@DestinationVariable Long roomId, SignalInput input, Principal principal) {
         if (principal == null) throw new AccessDeniedException("Authentication required.");
         if (input == null || input.callId() == null || input.kind() == null
-                || !java.util.Set.of("READY", "OFFER", "ANSWER", "ICE", "LEAVE").contains(input.kind())
+                || !java.util.Set.of("READY", "OFFER", "ANSWER", "ICE", "LEAVE",
+                        "SCREEN_SHARE_STARTED", "SCREEN_SHARE_STOPPED").contains(input.kind())
                 || input.payload() != null && input.payload().length() > 20000) {
             throw new IllegalArgumentException("Invalid call signal.");
         }
@@ -56,6 +57,10 @@ public class RoomWsController {
         if ((input.kind().equals("OFFER") || input.kind().equals("ANSWER") || input.kind().equals("ICE"))
                 && (input.payload() == null || input.payload().isBlank())) {
             throw new IllegalArgumentException("Signal payload required.");
+        }
+        if ((input.kind().equals("SCREEN_SHARE_STARTED") || input.kind().equals("SCREEN_SHARE_STOPPED"))
+                && input.payload() != null) {
+            throw new IllegalArgumentException("Screen share state cannot carry a payload.");
         }
         messaging.convertAndSend("/topic/rooms/" + roomId,
                 new SignalEvent("SIGNAL", input.callId(), input.kind(), user.getId(), peerId, input.payload()));

@@ -40,6 +40,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         request -> request
                                 .requestMatchers("/health").permitAll()
+                                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                                 .requestMatchers("/api/auth/**").permitAll() // Covers login and register
                                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/skills").permitAll() // Publicly view skills
                                 .requestMatchers(

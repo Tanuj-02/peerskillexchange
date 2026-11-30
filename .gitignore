@@ -15,6 +15,7 @@ HELP.md
 .env
 .env.local
 .env.production
+.env.compose.local
 
 # Maven
 target/

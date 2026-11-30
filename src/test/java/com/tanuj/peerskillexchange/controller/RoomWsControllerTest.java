@@ -31,14 +31,24 @@ class RoomWsControllerTest {
         when(users.findByUsername("alice")).thenReturn(Optional.of(alice));
         when(calls.requireCall("alice", 42L, 7L, true)).thenReturn(call);
         controller.signal(42L, new RoomWsController.SignalInput(7L, "READY", "bob-id", null), () -> "alice");
+        controller.signal(42L, new RoomWsController.SignalInput(7L, "SCREEN_SHARE_STARTED", "bob-id", null), () -> "alice");
+        controller.signal(42L, new RoomWsController.SignalInput(7L, "SCREEN_SHARE_STOPPED", "bob-id", null), () -> "alice");
         verify(messages).convertAndSend(eq("/topic/rooms/42"),
                 eq(new RoomWsController.SignalEvent("SIGNAL", 7L, "READY", "alice-id", "bob-id", null)));
+        verify(messages).convertAndSend(eq("/topic/rooms/42"),
+                eq(new RoomWsController.SignalEvent("SIGNAL", 7L, "SCREEN_SHARE_STARTED", "alice-id", "bob-id", null)));
+        verify(messages).convertAndSend(eq("/topic/rooms/42"),
+                eq(new RoomWsController.SignalEvent("SIGNAL", 7L, "SCREEN_SHARE_STOPPED", "alice-id", "bob-id", null)));
         assertThrows(AccessDeniedException.class, () -> controller.signal(42L,
                 new RoomWsController.SignalInput(7L, "OFFER", "stranger", "sdp"), () -> "alice"));
         assertThrows(IllegalArgumentException.class, () -> controller.signal(42L,
                 new RoomWsController.SignalInput(7L, "OFFER", "bob-id", ""), () -> "alice"));
         assertThrows(IllegalArgumentException.class, () -> controller.signal(42L,
                 new RoomWsController.SignalInput(7L, "ICE", "bob-id", "x".repeat(20001)), () -> "alice"));
+        assertThrows(AccessDeniedException.class, () -> controller.signal(42L,
+                new RoomWsController.SignalInput(7L, "SCREEN_SHARE_STARTED", "stranger", null), () -> "alice"));
+        assertThrows(IllegalArgumentException.class, () -> controller.signal(42L,
+                new RoomWsController.SignalInput(7L, "SCREEN_SHARE_STARTED", "bob-id", "unnecessary"), () -> "alice"));
         verifyNoMoreInteractions(messages);
     }
 }
